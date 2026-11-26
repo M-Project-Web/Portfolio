@@ -3,15 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Обновили CSP: Three.js больше не нужен, оставили только шрифты и стили -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'">
 <title>Матвей — инфографика, веб, ИИ</title>
 <meta name="description" content="Портфолио Матвея: инфографика, сайты и работа с ИИ.">
 <meta name="theme-color" content="#050505">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f59e0b'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' text-anchor='middle' fill='%23050505'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6b2b'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' text-anchor='middle' fill='%23050505'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Подключаем премиальные шрифты: Outfit для заголовков, Inter для текста -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <script>
@@ -27,14 +25,14 @@
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">' +
       '<rect width="400" height="500" fill="#0a0a0a"/>' +
-      '<rect x="16" y="16" width="368" height="468" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" opacity=".4"/>' +
-      '<g transform="translate(200 175)" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity=".6">' +
+      '<rect x="16" y="16" width="368" height="468" fill="none" stroke="#ff6b2b" stroke-width="1.5" stroke-dasharray="6 4" opacity=".4"/>' +
+      '<g transform="translate(200 175)" fill="none" stroke="#ff6b2b" stroke-width="1.5" opacity=".6">' +
         '<rect x="-45" y="-45" width="90" height="70" rx="8"/>' +
         '<circle cx="-18" cy="-22" r="7"/>' +
         '<path d="M-45 25 L-18 -5 L5 15 L22 -5 L45 25 Z"/>' +
       '</g>' +
       '<text x="200" y="278" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" fill="#666">Файл не найден</text>' +
-      '<text x="200" y="306" text-anchor="middle" font-family="monospace" font-size="14" fill="#f59e0b">' + safe + '</text>' +
+      '<text x="200" y="306" text-anchor="middle" font-family="monospace" font-size="14" fill="#ff6b2b">' + safe + '</text>' +
       '<text x="200" y="368" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="#444">Положите фото по этому пути</text>' +
       '</svg>';
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -52,19 +50,20 @@
 :root{
   --bg:#050505;
   --bg-card:rgba(255,255,255,0.02);
-  --bg-card-hover:rgba(255,255,255,0.04);
+  --bg-card-hover:rgba(255,255,255,0.05);
   --text:#94a3b8;
   --text-dim:#64748b;
   --heading:#f8fafc;
   
-  --accent:#f59e0b;
-  --accent-strong:#fbbf24;
-  --accent-deep:#b45309;
-  --accent-glow:rgba(245,158,11,0.15);
+  /* Насыщенный, премиальный оранжевый */
+  --accent:#ff6b2b;
+  --accent-strong:#ff8c55;
+  --accent-deep:#d94e1f;
+  --accent-glow:rgba(255,107,43,0.15);
   
   --border:rgba(255,255,255,0.06);
   --border-hover:rgba(255,255,255,0.15);
-  --border-accent:rgba(245,158,11,0.3);
+  --border-accent:rgba(255,107,43,0.3);
   
   --radius:24px;
   --radius-sm:12px;
@@ -91,18 +90,18 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   overflow-x:hidden;
+  cursor: none; /* Скрываем стандартный курсор для кастомного */
 }
 body.no-scroll{overflow:hidden}
 
 h1,h2,h3,h4{color:var(--heading);font-family:var(--font-head);font-weight:700;line-height:1.1;letter-spacing:-0.02em;text-wrap:balance}
 img,svg,video{max-width:100%;height:auto;display:block}
-a{color:inherit;text-decoration:none}
+a{color:inherit;text-decoration:none;cursor:none;}
 button,input,textarea{font:inherit}
+button{cursor:none;}
 main{position:relative;z-index:10}
 
-:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
 ::selection{background:var(--accent);color:#000}
-
 ::-webkit-scrollbar{width:8px}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:#222;border-radius:4px}
@@ -112,13 +111,35 @@ main{position:relative;z-index:10}
 .skip-link{position:fixed;left:16px;top:-64px;z-index:2000;padding:12px 20px;border-radius:8px;background:var(--accent);color:#000;font-weight:600;transition:top .3s var(--ease)}
 .skip-link:focus{top:16px}
 
-/* ═══ ПРЕМИАЛЬНЫЙ ФОН (ДОЖДЬ) ═══ */
+/* ═══ КАСТОМНЫЙ КУРСОР ═══ */
+.cursor-dot, .cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+}
+.cursor-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+}
+.cursor-ring {
+  width: 40px; height: 40px;
+  border: 1px solid rgba(255, 107, 43, 0.4);
+  transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s;
+}
+.cursor-dot.hover { width: 10px; height: 10px; background: #fff; }
+.cursor-ring.hover { width: 60px; height: 60px; border-color: rgba(255, 107, 43, 0.8); background: rgba(255, 107, 43, 0.1); }
+
+/* ═══ ФОН (ДОЖДЬ) ═══ */
 #rain-canvas {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .bg-noise {
   position: fixed;
@@ -132,7 +153,7 @@ main{position:relative;z-index:10}
 .scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1100;background:transparent;pointer-events:none}
 .scroll-progress__bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent-deep),var(--accent),var(--accent-strong));box-shadow:0 0 15px var(--accent);transition:width .1s linear}
 
-/* ═══ ШАПКА ═══ */
+/* ═══ ШАПКА И МЕНЮ ═══ */
 .site-header {
   position: fixed;
   inset: 0 0 auto 0;
@@ -144,7 +165,7 @@ main{position:relative;z-index:10}
   transition: all .4s var(--ease);
 }
 .site-header.is-compact {
-  background: rgba(5,5,5,0.9);
+  background: rgba(5,5,5,0.95);
   border-bottom-color: var(--border);
   box-shadow: 0 10px 40px rgba(0,0,0,0.5);
 }
@@ -175,32 +196,34 @@ main{position:relative;z-index:10}
 .main-nav a {
   position: relative;
   display: inline-block;
-  padding: 10px 0;
+  padding: 8px 0 12px 0; /* Исправлено: больше места снизу для подчеркивания */
   color: var(--text);
   font-size: 0.95rem;
   font-weight: 500;
   transition: color .3s;
+  white-space: nowrap;
 }
 .main-nav a::after {
   content: "";
-  position: absolute; left: 0; right: 0; bottom: 0;
+  position: absolute; left: 0; right: 0; bottom: 0; /* Прижато к низу */
   height: 2px;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: right center;
   transition: transform .4s var(--ease);
   box-shadow: 0 0 10px var(--accent);
+  border-radius: 2px;
 }
 .main-nav a:hover { color: var(--heading); }
 .main-nav a:hover::after { transform: scaleX(1); transform-origin: left center; }
 .main-nav a.nav-active { color: var(--accent); }
 .main-nav a.nav-active::after { transform: scaleX(1); }
 
-/* ═══ СЕКЦИИ И ПЕРЕКЛЮЧЕНИЕ ═══ */
-html.js main>section{display:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+/* ═══ ПЕРЕКЛЮЧЕНИЕ СЕКЦИЙ (SPA) ═══ */
+html.js main>section{display:none;transition:opacity .5s var(--ease),transform .5s var(--ease), filter .5s var(--ease);}
 html.js main>section.is-active{display:block}
-html.js main>section.is-leaving{opacity:0;transform:translateY(-20px) scale(0.98)}
-html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98);transition:none}
+html.js main>section.is-leaving{opacity:0;transform:translateY(-20px) scale(0.98);filter:blur(8px);}
+html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98);filter:blur(8px);transition:none;}
 
 .kicker {
   display: inline-flex; align-items: center; gap: 12px;
@@ -223,7 +246,6 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
   min-height: 100svh;
   padding-top: calc(var(--header-h) + 60px);
   padding-bottom: 80px;
-  position: relative;
 }
 .hero h1 {
   font-size: clamp(3rem, 6vw, 5.5rem);
@@ -243,11 +265,7 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
   margin-bottom: 60px;
   font-weight: 400;
 }
-.hero-grid {
-  display: grid;
-  gap: 40px;
-  margin-top: 20px;
-}
+.hero-grid { display: grid; gap: 40px; margin-top: 20px; }
 .hero-text p {
   font-size: 1.05rem;
   line-height: 1.7;
@@ -288,22 +306,12 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
 }
 
 /* ═══ ОБЩИЕ СЕКЦИИ ═══ */
-.section {
-  padding: 120px 0;
-  border-top: 1px solid var(--border);
-}
+.section { padding: 120px 0; border-top: 1px solid var(--border); }
 .section-head { max-width: 700px; margin-bottom: 60px; }
-.section-head h2 {
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  margin-bottom: 20px;
-}
-.section-lead {
-  font-size: 1.1rem;
-  color: var(--text-dim);
-  line-height: 1.6;
-}
+.section-head h2 { font-size: clamp(2.5rem, 4vw, 3.5rem); margin-bottom: 20px; }
+.section-lead { font-size: 1.1rem; color: var(--text-dim); line-height: 1.6; }
 
-/* ═══ СЕТКА ИНФОГРАФИКИ (СТРОГО ПО 2) ═══ */
+/* ═══ СЕТКА ИНФОГРАФИКИ ═══ */
 .works-grid {
   display: grid;
   gap: var(--gap);
@@ -315,15 +323,22 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  cursor: zoom-in;
+  cursor: none;
   transition: all .4s var(--ease);
 }
 .work-card .media-frame { aspect-ratio: 4/5; border-radius: inherit; }
+.work-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255,107,43,0); transition: box-shadow .4s;
+  pointer-events: none;
+}
 .work-card:hover {
   transform: translateY(-8px);
   border-color: var(--border-hover);
   box-shadow: 0 20px 40px rgba(0,0,0,0.6), var(--shadow-glow);
 }
+.work-card:hover::after { box-shadow: inset 0 0 0 1px rgba(255,107,43,0.3); }
+.work-card:hover .media-img { transform: scale(1.05); }
 
 /* ═══ САЙТЫ ═══ */
 .shots-grid {
@@ -337,7 +352,7 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px;
-  cursor: zoom-in;
+  cursor: none;
   transition: all .4s var(--ease);
 }
 .shots-grid .media-frame { aspect-ratio: 9/16; }
@@ -353,6 +368,7 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
   box-shadow: 0 20px 40px rgba(0,0,0,0.6), var(--shadow-glow);
 }
 .shot-card:hover .shot-cap { color: var(--accent); }
+.shot-card:hover .media-img { transform: scale(1.05); }
 
 /* ═══ МЕДИА ═══ */
 .media-frame {
@@ -389,7 +405,7 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
 .skill-card:hover { transform: translateY(-4px); border-color: var(--border-hover); background: var(--bg-card-hover); }
 .skill-card:hover::before { opacity: 1; }
 .skill-icon {
-  width: 56px; height: 56px; border-radius: 14px; background: rgba(245,158,11,0.1);
+  width: 56px; height: 56px; border-radius: 14px; background: rgba(255,107,43,0.1);
   color: var(--accent); display: grid; place-items: center; margin-bottom: 24px;
   transition: transform .3s;
 }
@@ -401,9 +417,18 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 16px 32px; border-radius: 100px; border: none;
-  font-weight: 600; font-size: 1rem; cursor: pointer;
+  font-weight: 600; font-size: 1rem; cursor: none;
   transition: all .3s var(--ease);
+  position: relative;
+  overflow: hidden;
 }
+.btn::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 300%; height: 300%;
+  background: rgba(255,255,255,0.2); border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0); opacity: 0;
+  transition: transform .5s, opacity .5s;
+}
+.btn:active::after { transform: translate(-50%, -50%) scale(1); opacity: 1; transition: 0s; }
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: #000; box-shadow: 0 10px 20px var(--accent-glow);
@@ -448,7 +473,7 @@ html.js main>section.is-entering{opacity:0;transform:translateY(30px) scale(0.98
 .field input, .field textarea {
   width: 100%; padding: 16px; background: rgba(0,0,0,0.4); color: var(--heading);
   border: 1px solid var(--border); border-radius: var(--radius-sm);
-  font-size: 1rem; transition: all .3s;
+  font-size: 1rem; transition: all .3s; cursor: none;
 }
 .field input:focus, .field textarea:focus {
   outline: none; border-color: var(--accent); background: rgba(0,0,0,0.6);
@@ -488,6 +513,10 @@ html.js .js-stagger.wave > * {
   .hero-grid { grid-template-columns: 1.2fr 0.8fr; align-items: center; }
 }
 @media (max-width: 768px) {
+  body { cursor: auto; } /* Возвращаем стандартный курсор на мобилках */
+  a, button, input, textarea, .work-card, .shot-card { cursor: pointer; }
+  .cursor-dot, .cursor-ring { display: none; }
+  
   .header-inner { flex-direction: column; justify-content: center; height: auto; padding: 16px 0; gap: 16px; }
   .site-header.is-compact .header-inner { padding: 12px 0; }
   .main-nav { width: 100%; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
@@ -501,7 +530,8 @@ html.js .js-stagger.wave > * {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  #rain-canvas { display: none; }
+  #rain-canvas, .cursor-dot, .cursor-ring { display: none; }
+  body, a, button, input, textarea { cursor: auto !important; }
   html.js .js-stagger > * { opacity: 1 !important; transform: none !important; }
 }
 </style>
@@ -510,6 +540,10 @@ html.js .js-stagger.wave > * {
 
 <a class="skip-link" href="#about">Перейти к содержимому</a>
 <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress__bar" id="scroll-bar"></div></div>
+
+<!-- Кастомный курсор -->
+<div class="cursor-dot" id="cursor-dot"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
 
 <!-- Премиальный фон: цифровой дождь + шум -->
 <canvas id="rain-canvas" aria-hidden="true"></canvas>
@@ -733,8 +767,8 @@ html.js .js-stagger.wave > * {
   </div>
 </footer>
 
-<!-- Лайтбокс (просмотр фото) -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" style="position:fixed;inset:0;z-index:3000;display:none;place-items:center;background:rgba(0,0,0,0.95);backdrop-filter:blur(10px);">
+<!-- Лайтбокс -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" style="position:fixed;inset:0;z-index:3000;display:none;place-items:center;background:rgba(0,0,0,0.95);backdrop-filter:blur(10px);cursor:pointer;">
   <span id="lightbox-counter" style="position:absolute;top:24px;left:24px;color:#fff;font-family:var(--font-body);font-weight:600;letter-spacing:0.1em;">1 / 1</span>
   <img id="lightbox-img" style="max-width:90vw;max-height:90vh;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.8);" alt="">
   <button id="lightbox-close" style="position:absolute;top:24px;right:24px;background:none;border:none;color:#fff;cursor:pointer;padding:10px;">
@@ -755,6 +789,38 @@ $$('img[data-path]').forEach(function(img){
 
 var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var header = $('.site-header');
+
+/* ── КАСТОМНЫЙ КУРСОР ── */
+if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
+  var dot = $('#cursor-dot');
+  var ring = $('#cursor-ring');
+  var mx = 0, my = 0, dx = 0, dy = 0, rx = 0, ry = 0;
+
+  window.addEventListener('mousemove', function(e) {
+    mx = e.clientX; my = e.clientY;
+  });
+
+  function animateCursor() {
+    dx += (mx - dx) * 0.2; dy += (my - dy) * 0.2;
+    rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+    dot.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%)`;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  var hoverElements = $$('a, button, .work-card, .shot-card, .contact-card, input, textarea');
+  hoverElements.forEach(function(el) {
+    el.addEventListener('mouseenter', function() {
+      dot.classList.add('hover');
+      ring.classList.add('hover');
+    });
+    el.addEventListener('mouseleave', function() {
+      dot.classList.remove('hover');
+      ring.classList.remove('hover');
+    });
+  });
+}
 
 /* ── Шапка и Прогресс ── */
 function onHeaderScroll(){ header.classList.toggle('is-compact', window.scrollY > 40); }
@@ -778,7 +844,7 @@ var sections = $$('main > section[id]');
 var navLinks = $$('.main-nav a[href^="#"]');
 var currentSection = 'about';
 var switchTimer = null;
-var SWITCH_MS = 400;
+var SWITCH_MS = 450;
 
 function findSection(id){ return $('#' + id); }
 function setActiveNav(id){
@@ -862,7 +928,7 @@ if ('IntersectionObserver' in window && !reduceMotion){
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   КАСТОМНЫЙ ФОН: ПРЕМИАЛЬНЫЙ ЦИФРОВОЙ ДОЖДЬ (Canvas)
+   КАСТОМНЫЙ ФОН: ПРЕМИАЛЬНЫЙ ЦИФРОВОЙ ДОЖДЬ
    ═══════════════════════════════════════════════════════════════════ */
 (function initRain(){
   if (reduceMotion) return;
@@ -873,7 +939,8 @@ if ('IntersectionObserver' in window && !reduceMotion){
   var W, H;
   var drops = [];
   var mouse = { x: -1000, y: -1000 };
-  var colors = ['rgba(245, 158, 11, 0.4)', 'rgba(255, 255, 255, 0.1)', 'rgba(245, 158, 11, 0.05)'];
+  // Оранжевые оттенки для дождя
+  var colors = ['rgba(255, 107, 43, 0.4)', 'rgba(255, 255, 255, 0.08)', 'rgba(255, 107, 43, 0.05)'];
 
   function resize(){
     W = window.innerWidth;
@@ -881,8 +948,7 @@ if ('IntersectionObserver' in window && !reduceMotion){
     canvas.width = W;
     canvas.height = H;
     
-    // Количество капель зависит от ширины экрана
-    var count = Math.floor(W / 15);
+    var count = Math.floor(W / 12); // Плотность дождя
     drops = [];
     for (var i=0; i<count; i++) {
       drops.push(createDrop(true));
@@ -893,11 +959,11 @@ if ('IntersectionObserver' in window && !reduceMotion){
     return {
       x: Math.random() * W,
       y: init ? Math.random() * H : -100 - Math.random() * 200,
-      len: 20 + Math.random() * 40, // Длина линии
-      speed: 2 + Math.random() * 4, // Скорость падения
-      w: 0.5 + Math.random() * 1,   // Толщина
+      len: 20 + Math.random() * 50, 
+      speed: 3 + Math.random() * 5, 
+      w: 0.5 + Math.random() * 1.5,   
       color: colors[Math.floor(Math.random() * colors.length)],
-      alpha: 0.1 + Math.random() * 0.5
+      alpha: 0.1 + Math.random() * 0.4
     };
   }
 
@@ -915,27 +981,23 @@ if ('IntersectionObserver' in window && !reduceMotion){
     for (var i=0; i<drops.length; i++) {
       var d = drops[i];
       
-      // Логика взаимодействия с мышью (капли подсвечиваются)
       var dx = d.x - mouse.x;
       var dy = d.y - mouse.y;
       var dist = Math.sqrt(dx*dx + dy*dy);
       var glow = dist < 150 ? (1 - dist/150) : 0;
       
-      var currentAlpha = d.alpha + (glow * 0.5);
-      var currentColor = glow > 0 ? `rgba(245, 158, 11, ${currentAlpha})` : d.color.replace('0.4', d.alpha).replace('0.1', d.alpha);
+      var currentAlpha = d.alpha + (glow * 0.6);
+      var currentColor = glow > 0 ? `rgba(255, 140, 85, ${currentAlpha})` : d.color;
       
-      // Рисуем линию дождя
       ctx.beginPath();
       ctx.moveTo(d.x, d.y);
       ctx.lineTo(d.x, d.y + d.len);
-      ctx.lineWidth = d.w + (glow * 1.5);
+      ctx.lineWidth = d.w + (glow * 2);
       ctx.strokeStyle = currentColor;
       ctx.stroke();
       
-      // Двигаем вниз
       d.y += d.speed;
       
-      // Если упала за экран — возрождаем наверху
       if (d.y > H) {
         drops[i] = createDrop(false);
       }
@@ -993,7 +1055,7 @@ if (form){
     btn.disabled = true;
     setTimeout(function(){
       btn.textContent = 'Отправлено!';
-      btn.style.background = '#22c55e'; // Зеленый при успехе
+      btn.style.background = '#22c55e';
       form.reset();
       setTimeout(function(){
         btn.textContent = 'Отправить';
@@ -1007,4 +1069,4 @@ if (form){
 })();
 </script>
 </body>
-  </html>
+  </html>    
