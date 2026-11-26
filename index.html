@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'">
+<!-- Разрешаем загрузку Three.js с CDN -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; form-action 'self'; base-uri 'none'">
 <title>Матвей — инфографика, веб, ИИ</title>
 <meta name="description" content="Портфолио Матвея: инфографика, сайты и работа с ИИ.">
 <meta name="theme-color" content="#0e0e0e">
@@ -11,6 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Three.js для 3D фона -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
   document.documentElement.classList.add('js');
@@ -48,16 +52,16 @@
 
 <style>
 :root{
-  --bg:#0e0e0e;--bg-2:#121212;--bg-card:#181818;--bg-card-2:#1d1d1d;
+  --bg:#0e0e0e;--bg-2:#121212;--bg-card:rgba(24,24,24,.7);--bg-card-hover:rgba(30,30,30,.9);
   --text:#b8b8b8;--text-dim:#8a8a8a;--heading:#ffffff;
   --accent:#ff6b35;--accent-strong:#ff8b5f;--accent-deep:#e5541f;
-  --border:rgba(255,255,255,.07);--border-strong:rgba(255,255,255,.12);
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.15);
   --border-accent:rgba(255,107,53,.5);
   --radius:20px;--radius-sm:12px;--radius-lg:26px;
   --gap:32px;--header-h:74px;--container:1240px;
   --font:'Manrope','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --shadow-card:0 10px 30px rgba(0,0,0,.4);
-  --shadow-hover:0 30px 60px rgba(0,0,0,.6),0 0 50px rgba(255,107,53,.18);
+  --shadow-hover:0 30px 60px rgba(0,0,0,.6),0 0 50px rgba(255,107,53,.25);
   --ease:cubic-bezier(.22,.61,.36,1);
   --ease-out:cubic-bezier(.16,1,.3,1);
 }
@@ -81,8 +85,9 @@ main{position:relative;z-index:10}
 .skip-link{position:fixed;left:16px;top:-64px;z-index:2000;padding:10px 18px;border-radius:10px;background:var(--accent);color:#121212;font-weight:700;transition:top .3s var(--ease)}
 .skip-link:focus{top:14px}
 
-/* ═══ ФОН: сетка + пятна (z-index 0) ═══ */
+/* ═══ ФОН: Сетка, пятна и 3D объект ═══ */
 .bg-3d{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#three-canvas{position:absolute;inset:0;z-index:1;opacity:0.6}
 .bg-layer{position:absolute;inset:0;will-change:transform}
 .bg-layer--grid{transform:translate3d(calc(var(--mx,0)*10px),calc(var(--my,0)*6px),0)}
 .bg-layer--blobs{perspective:900px;transform:translate3d(calc(var(--mx,0)*-24px),calc(var(--my,0)*-18px),0)}
@@ -92,59 +97,41 @@ main{position:relative;z-index:10}
 .bg-blob{position:absolute;border-radius:50%;filter:blur(2px)}
 .bg-blob--1{width:62vw;height:62vw;left:-18vw;top:-26vw;background:radial-gradient(circle,rgba(255,107,53,.16),transparent 65%);animation:blob-1 26s ease-in-out infinite alternate}
 .bg-blob--2{width:52vw;height:52vw;right:-20vw;top:20vh;background:radial-gradient(circle,rgba(255,107,53,.12),transparent 65%);animation:blob-2 32s ease-in-out infinite alternate}
-.bg-blob--3{width:44vw;height:44vw;left:24vw;bottom:-18vw;background:radial-gradient(circle,rgba(255,140,90,.09),transparent 65%);animation:blob-3 38s ease-in-out infinite alternate}
 @keyframes blob-1{from{transform:translate3d(0,0,0)}to{transform:translate3d(6vw,4vh,0) rotateX(10deg)}}
 @keyframes blob-2{from{transform:translate3d(0,0,0)}to{transform:translate3d(-5vw,6vh,0) rotateY(10deg)}}
-@keyframes blob-3{from{transform:translate3d(0,0,0)}to{transform:translate3d(4vw,-5vh,0)}}
 
-/* ═══ ЗВЁЗДНЫЙ ФОН (canvas, z-index 1) ═══ */
-.stars-canvas{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.9}
+/* ═══ ЗВЁЗДНЫЙ ФОН ═══ */
+.stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7}
 
-/* ═══ ЗЕРНО (z-index 2) ═══ */
 .noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size:160px 160px}
 
-/* ═══ ПРОГРЕСС ПРОКРУТКИ ═══ */
 .scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:1100;background:transparent;pointer-events:none}
 .scroll-progress__bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent-deep),var(--accent),var(--accent-strong));box-shadow:0 0 12px rgba(255,107,53,.6);transition:width .08s linear}
 
-/* ═══ ШАПКА ═══ */
-.site-header{position:fixed;inset:0 0 auto 0;z-index:1000;background:rgba(14,14,14,.55);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid transparent;transition:background-color .35s,border-color .35s,box-shadow .35s}
+/* ═══ ШАПКА (Всегда сверху) ═══ */
+.site-header{position:fixed;inset:0 0 auto 0;z-index:1000;background:rgba(14,14,14,.6);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid transparent;transition:background-color .35s,border-color .35s,box-shadow .35s}
 .site-header.is-compact{background:rgba(10,10,10,.92);border-bottom-color:var(--border);box-shadow:0 14px 40px rgba(0,0,0,.4)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;height:var(--header-h);transition:height .35s var(--ease)}
-.site-header.is-compact .header-inner{height:58px}
+.site-header.is-compact .header-inner{height:64px}
 .logo-badge{width:42px;height:42px;border-radius:12px;border:1px solid var(--border-accent);color:var(--accent);font-weight:800;font-size:1.15rem;display:grid;place-items:center;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease);background:linear-gradient(145deg,rgba(255,107,53,.08),transparent)}
 .logo-badge--sm{width:32px;height:32px;border-radius:9px;font-size:.9rem}
-.main-nav ul{display:flex;gap:clamp(18px,2.6vw,36px);list-style:none}
-.main-nav a{position:relative;display:inline-block;padding:12px 2px;color:var(--text);font-size:.93rem;font-weight:600;transition:color .3s}
+.main-nav ul{display:flex;gap:clamp(16px, 3vw, 40px);list-style:none}
+.main-nav a{position:relative;display:inline-block;padding:12px 2px;color:var(--text);font-size:.93rem;font-weight:600;transition:color .3s;white-space:nowrap}
 .main-nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .35s var(--ease);box-shadow:0 0 12px rgba(255,107,53,.5)}
 .main-nav a:hover{color:var(--heading)}
 .main-nav a:hover::after{transform:scaleX(1)}
 .main-nav a.nav-active{color:var(--accent)}
 .main-nav a.nav-active::after{transform:scaleX(1)}
-.burger{display:none;position:relative;width:46px;height:46px;border:1px solid var(--border);border-radius:12px;background:transparent;cursor:pointer;transition:border-color .3s}
-.burger:hover{border-color:var(--border-accent)}
-.burger-line{position:absolute;left:13px;right:13px;height:2px;border-radius:2px;background:var(--heading);transition:top .3s var(--ease),transform .3s var(--ease),opacity .25s}
-.burger-line:nth-child(1){top:16px}.burger-line:nth-child(2){top:22px}.burger-line:nth-child(3){top:28px}
-.site-header.menu-open .burger-line:nth-child(1){top:22px;transform:rotate(45deg)}
-.site-header.menu-open .burger-line:nth-child(2){opacity:0}
-.site-header.menu-open .burger-line:nth-child(3){top:22px;transform:rotate(-45deg)}
 
-/* ═══ КИККЕРЫ ═══ */
-.kicker{display:inline-flex;align-items:center;gap:12px;font-size:.75rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
-.kicker-mark{flex:none;width:8px;height:8px;background:var(--accent);border-radius:1.5px;transform:rotate(45deg);box-shadow:0 0 12px rgba(255,107,53,.7);animation:mark-pulse 3s ease-in-out infinite}
-@keyframes mark-pulse{0%,100%{box-shadow:0 0 8px rgba(255,107,53,.5)}50%{box-shadow:0 0 16px rgba(255,107,53,.9)}}
-
-/* ═══ ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ ═══ */
+/* ═══ СЕКЦИИ И ПЕРЕКЛЮЧЕНИЕ ═══ */
 html.js main>section{display:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
 html.js main>section.is-active{display:block}
 html.js main>section.is-leaving{opacity:0;transform:translateY(-18px)}
 html.js main>section.is-entering{opacity:0;transform:translateY(26px);transition:none}
 
-/* ═══ HERO (без куба, без кнопки «Смотреть работы») ═══ */
 .hero{display:grid;align-content:center;min-height:100vh;min-height:100svh;padding-top:calc(var(--header-h) + clamp(60px,10vh,110px));padding-bottom:clamp(80px,10vh,120px);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;top:12%;left:-12%;width:60vw;height:60vw;max-width:760px;max-height:760px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,53,.16),transparent 65%);pointer-events:none;z-index:0}
 .hero-inner{position:relative;z-index:1}
 .hero h1{margin-top:26px;max-width:18ch;font-size:clamp(2.6rem,7vw,5.2rem);font-weight:800;line-height:1;letter-spacing:-.03em;position:relative;text-shadow:0 0 60px rgba(255,107,53,.15)}
 .text-accent{color:var(--accent);position:relative;display:inline-block}
@@ -154,11 +141,9 @@ html.js main>section.is-entering{opacity:0;transform:translateY(26px);transition
 .hero-text p{max-width:60ch;font-size:1.03rem;line-height:1.8;color:#b8b8b8}
 .hero-text p+p{margin-top:18px}
 .hero-text p:first-letter{color:var(--heading);font-weight:600}
+
 .hero-plate{background:linear-gradient(150deg,#ff8b5f,#ff6b35 55%,#e5541f);color:#121212;border-radius:var(--radius-lg);padding:clamp(30px,4.2vw,46px);box-shadow:0 30px 80px rgba(255,107,53,.35),inset 0 1px 0 rgba(255,255,255,.35);position:relative;overflow:hidden;isolation:isolate;animation:plate-glow 5s ease-in-out infinite}
-@keyframes plate-glow{
-  0%,100%{box-shadow:0 30px 80px rgba(255,107,53,.35),inset 0 1px 0 rgba(255,255,255,.35)}
-  50%{box-shadow:0 30px 110px rgba(255,107,53,.55),inset 0 1px 0 rgba(255,255,255,.45)}
-}
+@keyframes plate-glow{0%,100%{box-shadow:0 30px 80px rgba(255,107,53,.35),inset 0 1px 0 rgba(255,255,255,.35)}50%{box-shadow:0 30px 110px rgba(255,107,53,.55),inset 0 1px 0 rgba(255,255,255,.45)}}
 .hero-plate::before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.4),transparent 70%);pointer-events:none;z-index:-1}
 .hero-plate::after{content:"";position:absolute;inset:auto auto -40% -30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.18),transparent 65%);pointer-events:none;z-index:-1}
 .hero-plate-number{font-size:clamp(4.8rem,10vw,8rem);font-weight:800;line-height:.9;letter-spacing:-.04em;position:relative}
@@ -166,13 +151,29 @@ html.js main>section.is-entering{opacity:0;transform:translateY(26px);transition
 .hero-plate-label{margin-top:14px;font-size:clamp(1.15rem,2.2vw,1.6rem);font-weight:800;letter-spacing:.12em;text-transform:uppercase;position:relative}
 .hero-plate-note{margin-top:18px;padding-top:16px;border-top:1px solid rgba(18,18,18,.25);font-size:.93rem;line-height:1.6;font-weight:500;color:rgba(18,18,18,.75);position:relative}
 
-/* ═══ СЕКЦИИ ═══ */
 .section{padding:calc(var(--header-h) + clamp(52px,8vw,100px)) 0 clamp(80px,10vw,130px);border-top:1px solid rgba(255,255,255,.045)}
 .section-head{max-width:760px;margin-bottom:clamp(44px,6vw,68px);position:relative}
 .section-head h2{margin-top:20px;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;line-height:1.05;letter-spacing:-.025em;position:relative;padding-bottom:20px}
 .section-head h2::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-deep));border-radius:2px;box-shadow:0 0 16px rgba(255,107,53,.5)}
 .section-lead{margin-top:20px;max-width:60ch;font-size:clamp(1.02rem,1.5vw,1.16rem);line-height:1.7;color:#a8a8a8}
-.cards-grid{display:grid;gap:var(--gap)}
+
+.kicker{display:inline-flex;align-items:center;gap:12px;font-size:.75rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.kicker-mark{flex:none;width:8px;height:8px;background:var(--accent);border-radius:1.5px;transform:rotate(45deg);box-shadow:0 0 12px rgba(255,107,53,.7);animation:mark-pulse 3s ease-in-out infinite}
+@keyframes mark-pulse{0%,100%{box-shadow:0 0 8px rgba(255,107,53,.5)}50%{box-shadow:0 0 16px rgba(255,107,53,.9)}}
+
+/* ═══ СЕТКА ИНФОГРАФИКИ (СТРОГО ПО 2) ═══ */
+.works-grid{display:grid;gap:var(--gap);grid-template-columns:repeat(2, 1fr)}
+.work-card{position:relative;overflow:hidden;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card);cursor:zoom-in;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.work-card .media-frame{border:none;border-radius:inherit;aspect-ratio:4/5}
+
+/* ═══ САЙТЫ ═══ */
+.shots-grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:start}
+.shot-card{position:relative;display:block;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow-card);cursor:zoom-in;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.shots-grid .media-frame{aspect-ratio:9/16}
+.shots-grid .media-img{object-position:top center}
+.shot-cap{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:.76rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);transition:color .3s}
+.shot-cap::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+.shot-card:hover .shot-cap{color:var(--accent)}
 
 /* ═══ МЕДИА ═══ */
 .media-frame{position:relative;display:block;overflow:hidden;border-radius:14px;background:#0d0d0d;border:1px solid rgba(255,255,255,.06)}
@@ -184,24 +185,10 @@ html.js main>section.is-entering{opacity:0;transform:translateY(26px);transition
 .media-frame.is-loaded .media-img,.media-frame.is-error .media-img{opacity:1}
 html:not(.js) .media-img{opacity:1}
 
-/* ═══ РАБОТЫ ═══ */
-.works-grid{display:grid;gap:var(--gap);grid-template-columns:1fr}
-.work-card{position:relative;overflow:hidden;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card);cursor:zoom-in;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
-.work-card .media-frame{border:none;border-radius:inherit;aspect-ratio:3/4}
-.work-card:focus-visible,.shot-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-color:var(--accent)}
-
-/* ═══ САЙТЫ ═══ */
-.shots-grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:start}
-.shot-card{position:relative;display:block;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow-card);cursor:zoom-in;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
-.shots-grid .media-frame{aspect-ratio:9/16}
-.shots-grid .media-img{object-position:top center}
-.shot-cap{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:.76rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);transition:color .3s}
-.shot-cap::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
-.shot-card:hover .shot-cap{color:var(--accent)}
-
 /* ═══ НАВЫКИ ═══ */
-.skill-card{display:flex;flex-direction:column;background:linear-gradient(160deg,var(--bg-card-2),var(--bg-card));border:1px solid var(--border);border-radius:var(--radius);padding:clamp(26px,3.2vw,34px);box-shadow:var(--shadow-card);position:relative;overflow:hidden;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
-.skill-card::before{content:"";position:absolute;inset:auto -20% -40% auto;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,107,53,.09),transparent 70%);opacity:0;transition:opacity .4s var(--ease);pointer-events:none}
+.cards-grid{display:grid;gap:var(--gap)}
+.skill-card{display:flex;flex-direction:column;background:linear-gradient(160deg,var(--bg-card),var(--bg-card-hover));border:1px solid var(--border);border-radius:var(--radius);padding:clamp(26px,3.2vw,34px);box-shadow:var(--shadow-card);position:relative;overflow:hidden;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.skill-card::before{content:"";position:absolute;inset:auto -20% -40% auto;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,107,53,.15),transparent 70%);opacity:0;transition:opacity .4s var(--ease);pointer-events:none}
 .skill-card:hover::before{opacity:1}
 .skill-icon{width:56px;height:56px;margin-bottom:22px;border-radius:16px;border:1px solid var(--border-accent);color:var(--accent);display:grid;place-items:center;transition:box-shadow .3s,border-color .3s,background-color .3s,color .3s,transform .4s var(--ease);background:rgba(255,107,53,.05)}
 .skill-card h3{font-size:1.2rem;font-weight:700;letter-spacing:-.01em;line-height:1.3;min-height:2.6em}
@@ -221,7 +208,7 @@ html:not(.js) .media-img{opacity:1}
 .contacts-col{display:grid;gap:20px;align-content:start}
 .contacts-col h2{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;line-height:1.05;letter-spacing:-.025em}
 .contacts-note{max-width:46ch;font-size:.98rem;line-height:1.75;color:#a8a8a8}
-.contact-card{display:flex;align-items:center;gap:18px;padding:22px 24px;background:var(--bg-card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-card);transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
+.contact-card{display:flex;align-items:center;gap:18px;padding:22px 24px;background:var(--bg-card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-card);transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .contact-icon{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid var(--border-accent);color:var(--accent);display:grid;place-items:center;transition:box-shadow .3s,background-color .3s;background:rgba(255,107,53,.05)}
 .contact-body{display:grid;gap:4px;min-width:0}
 .contact-label{font-size:.76rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)}
@@ -229,7 +216,7 @@ html:not(.js) .media-img{opacity:1}
 .contact-arrow{margin-left:auto;color:#6f6f6f;display:grid;place-items:center;transition:color .3s,transform .3s var(--ease)}
 
 /* ═══ ФОРМА ═══ */
-.contact-form{display:grid;gap:20px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(26px,3.6vw,40px);box-shadow:var(--shadow-card)}
+.contact-form{display:grid;gap:20px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(26px,3.6vw,40px);box-shadow:var(--shadow-card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .field{display:grid;gap:8px}
 .field label{font-size:.86rem;font-weight:700;color:var(--heading);letter-spacing:.02em}
 .field input,.field textarea{width:100%;padding:14px 16px;background:#0e0e0e;color:var(--heading);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:1rem;transition:border-color .3s,box-shadow .3s,background-color .3s}
@@ -276,13 +263,13 @@ html.js .reveal.in-view{opacity:1;transform:none;transition:opacity .75s var(--e
 html.js .js-stagger>*{opacity:0;transform:translateY(32px)}
 html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(--ease),transform .65s var(--ease)}
 
-/* ═══ ХОВЕРЫ ═══ */
+/* ═══ ХОВЕРЫ И 3D ТИЛЬТ ═══ */
 @media (hover:hover) and (pointer:fine){
-  .work-card:hover,.shot-card:hover,.skill-card:hover{transform:translateY(-10px);border-color:var(--border-accent);box-shadow:var(--shadow-hover)}
+  .work-card:hover,.shot-card:hover,.skill-card:hover{transform:translateY(-10px);border-color:var(--border-accent);box-shadow:var(--shadow-hover);background:var(--bg-card-hover)}
   .work-card:hover .media-img,.shot-card:hover .media-img{transform:scale(1.06)}
   .skill-card:hover .skill-icon{box-shadow:0 0 30px rgba(255,107,53,.4);transform:scale(1.05) rotate(-3deg)}
   .btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#ffa281,var(--accent-strong));box-shadow:0 16px 38px rgba(255,107,53,.45);transform:translateY(-2px)}
-  .contact-card:hover{transform:translateY(-6px);border-color:var(--border-accent);box-shadow:var(--shadow-hover)}
+  .contact-card:hover{transform:translateY(-6px);border-color:var(--border-accent);box-shadow:var(--shadow-hover);background:var(--bg-card-hover)}
   .contact-card:hover .contact-arrow{color:var(--accent);transform:translate(4px,-4px)}
   .contact-card:hover .contact-icon{box-shadow:0 0 26px rgba(255,107,53,.35);background:rgba(255,107,53,.12)}
   .logo:hover .logo-badge{border-color:var(--accent);box-shadow:0 0 22px rgba(255,107,53,.4);transform:scale(1.05)}
@@ -291,7 +278,6 @@ html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(
 /* ═══ АДАПТИВ ═══ */
 @media (min-width:640px){
   .cards-grid{grid-template-columns:repeat(2,1fr)}
-  .works-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media (min-width:1024px){
   .cards-grid{grid-template-columns:repeat(3,1fr)}
@@ -301,46 +287,39 @@ html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(
 @media (max-width:1023px){
   .hero-plate{order:-1;max-width:520px}
 }
+/* Адаптив для мобильных (Меню остается наверху и скроллится) */
+@media (max-width:768px){
+  .header-inner{flex-direction:column;justify-content:center;height:auto;padding-top:16px;padding-bottom:16px;gap:12px}
+  .site-header.is-compact .header-inner{padding-top:10px;padding-bottom:10px}
+  .main-nav{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .main-nav::-webkit-scrollbar{display:none}
+  .main-nav ul{justify-content:flex-start;padding-inline:20px;min-width:max-content}
+  .hero{padding-top:calc(var(--header-h) + 80px)}
+  .works-grid{grid-template-columns:1fr;gap:20px}
+  .shots-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+  .shot-card{padding:8px}
+  .shot-cap{font-size:.66rem;margin-top:10px;gap:6px}
+  .shot-cap::before{width:5px;height:5px}
+}
 @media (max-width:640px){
   .lightbox-btn{width:44px;height:44px}
   .lightbox-prev{left:8px}
   .lightbox-next{right:8px}
   .lightbox-hint{display:none}
   .lightbox-counter{top:14px;left:14px;font-size:.72rem;padding:6px 12px}
-  .shots-grid{grid-template-columns:repeat(2,1fr);gap:16px}
-  .shot-card{padding:8px}
-  .shot-cap{font-size:.66rem;margin-top:10px;gap:6px}
-  .shot-cap::before{width:5px;height:5px}
-}
-@media (max-width:768px){
-  .burger{display:block}
-  .main-nav{position:absolute;top:100%;left:0;right:0;display:grid;grid-template-rows:0fr;height:100vh;height:100dvh;background:#0c0c0c;border-bottom:1px solid transparent;visibility:hidden;overflow:hidden;transition:grid-template-rows .45s var(--ease),visibility 0s .45s,border-color .4s}
-  .site-header.menu-open .main-nav{grid-template-rows:1fr;visibility:visible;border-bottom-color:var(--border);transition:grid-template-rows .45s var(--ease),visibility 0s}
-  .site-header.menu-open{background:#0c0c0c}
-  .main-nav ul{min-height:0;overflow:hidden;flex-direction:column;gap:0;height:100%;justify-content:center;padding:24px clamp(20px,5vw,44px)}
-  .main-nav li{border-bottom:1px solid rgba(255,255,255,.06)}
-  .main-nav li:last-child{border-bottom:none}
-  .main-nav a{display:block;padding:20px 0;font-size:1.15rem;opacity:0;transform:translateY(8px);transition:color .3s,opacity .35s var(--ease),transform .35s var(--ease)}
-  .site-header.menu-open .main-nav a{opacity:1;transform:none}
-  .site-header.menu-open li:nth-child(1) a{transition-delay:.06s}
-  .site-header.menu-open li:nth-child(2) a{transition-delay:.11s}
-  .site-header.menu-open li:nth-child(3) a{transition-delay:.16s}
-  .site-header.menu-open li:nth-child(4) a{transition-delay:.21s}
-  .site-header.menu-open li:nth-child(5) a{transition-delay:.26s}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
   html.js .reveal,html.js .js-stagger>*{opacity:1 !important;transform:none !important;transition:none !important}
   .media-img{opacity:1 !important}
-  .noise,.stars-canvas{display:none}
-  .hero-plate{animation:none}
+  .noise,.stars-canvas,#three-canvas{display:none}
+  .hero-plate,.bg-grid-plane,.bg-blob{animation:none}
 }
 </style>
 <noscript><style>
 .main-nav{position:static !important;visibility:visible !important;height:auto !important;grid-template-rows:auto !important}
 .main-nav ul{height:auto !important}
-.burger{display:none !important}
 </style></noscript>
 </head>
 <body>
@@ -349,13 +328,13 @@ html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(
 
 <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress__bar" id="scroll-bar"></div></div>
 
-<!-- Фон: сетка + пятна -->
+<!-- Фон: 3D объект, сетка и пятна -->
 <div class="bg-3d" aria-hidden="true">
+  <canvas id="three-canvas"></canvas>
   <div class="bg-layer bg-layer--grid"><div class="bg-grid-wrap"><div class="bg-grid-plane"></div></div></div>
   <div class="bg-layer bg-layer--blobs">
     <div class="bg-blob bg-blob--1"></div>
     <div class="bg-blob bg-blob--2"></div>
-    <div class="bg-blob bg-blob--3"></div>
   </div>
 </div>
 
@@ -370,7 +349,7 @@ html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(
     <a class="logo" href="#about" aria-label="Матвей — в начало страницы">
       <span class="logo-badge" aria-hidden="true">M</span>
     </a>
-    <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+    <nav class="main-nav" aria-label="Основная навигация">
       <ul>
         <li><a href="#about">Обо мне</a></li>
         <li><a href="#infographics">Инфографика</a></li>
@@ -379,11 +358,6 @@ html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(
         <li><a href="#contacts">Контакты</a></li>
       </ul>
     </nav>
-    <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
-      <span class="burger-line" aria-hidden="true"></span>
-      <span class="burger-line" aria-hidden="true"></span>
-      <span class="burger-line" aria-hidden="true"></span>
-    </button>
   </div>
 </header>
 
@@ -418,6 +392,7 @@ html.js .js-stagger.wave>*{opacity:1;transform:none;transition:opacity .65s var(
         <h2>Инфографика</h2>
         <p class="section-lead">Избранные работы по визуализации данных и товарной инфографике. Нажмите на работу — она плавно откроется в полном размере.</p>
       </header>
+      <!-- Здесь применена сетка по 2 карточки -->
       <div class="works-grid js-stagger">
         <figure class="work-card" data-lightbox="infographics" tabindex="0" role="button" aria-label="Открыть работу: карточка товара Tom Ford Oud Wood">
           <span class="media-frame">
@@ -618,7 +593,6 @@ var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 var isStatic = reduceMotion.matches;
 var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 var header = $('.site-header');
-var burger = $('.burger');
 
 /* ── Шапка ── */
 function onHeaderScroll(){ header.classList.toggle('is-compact', window.scrollY > 40); }
@@ -637,21 +611,6 @@ function updateProgress(){
 window.addEventListener('scroll', updateProgress, { passive: true });
 window.addEventListener('resize', updateProgress);
 updateProgress();
-
-/* ── Бургер ── */
-function closeMenu(){
-  header.classList.remove('menu-open');
-  burger.setAttribute('aria-expanded','false');
-  burger.setAttribute('aria-label','Открыть меню');
-}
-burger.addEventListener('click', function(){
-  var open = header.classList.toggle('menu-open');
-  burger.setAttribute('aria-expanded', String(open));
-  burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-});
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenu(); });
-document.addEventListener('click', function(e){ if (!header.contains(e.target)) closeMenu(); });
-window.addEventListener('resize', function(){ if (window.innerWidth > 768) closeMenu(); });
 
 /* ── Переключение разделов ── */
 var sections = $$('main > section[id]');
@@ -684,7 +643,6 @@ function cancelPendingSwitch(){
 function switchTo(id){
   var target = findSection(id);
   if (!target) return;
-  closeMenu();
   cancelPendingSwitch();
   if (id === currentSection){
     window.scrollTo({ top: 0, behavior: isStatic ? 'auto' : 'smooth' });
@@ -805,7 +763,80 @@ if ('IntersectionObserver' in window && !isStatic){
 })();
 
 /* ═══════════════════════════════════════════════════════════════════
-   ЗВЁЗДНОЕ НЕБО — падающие звёзды, мерцание, метеоры, реакция на курсор
+   THREE.JS 3D ФОН
+   ═══════════════════════════════════════════════════════════════════ */
+(function initThree(){
+  if (isStatic) return;
+  var canvas = document.getElementById('three-canvas');
+  if (!canvas) return;
+  
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  
+  // Создаем светящуюся полигональную сферу
+  var geometry = new THREE.IcosahedronGeometry(15, 1);
+  var material = new THREE.MeshBasicMaterial({ 
+    color: 0xff6b35, 
+    wireframe: true, 
+    transparent: true, 
+    opacity: 0.15 
+  });
+  var mesh = new THREE.Mesh(geometry, material);
+  scene.add(mesh);
+  
+  // Добавляем вторую сферу поменьше
+  var geometry2 = new THREE.IcosahedronGeometry(10, 0);
+  var material2 = new THREE.MeshBasicMaterial({ 
+    color: 0xffffff, 
+    wireframe: true, 
+    transparent: true, 
+    opacity: 0.05 
+  });
+  var mesh2 = new THREE.Mesh(geometry2, material2);
+  scene.add(mesh2);
+
+  camera.position.z = 30;
+  
+  // Реакция на мышь
+  var mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', function(e) {
+    mouseX = (e.clientX - window.innerWidth / 2) * 0.05;
+    mouseY = (e.clientY - window.innerHeight / 2) * 0.05;
+  });
+  
+  function animate() {
+    requestAnimationFrame(animate);
+    
+    // Плавное вращение
+    mesh.rotation.x += 0.001;
+    mesh.rotation.y += 0.002;
+    mesh2.rotation.x -= 0.002;
+    mesh2.rotation.y -= 0.001;
+    
+    // Смещение за мышкой
+    mesh.position.x += (mouseX - mesh.position.x) * 0.05;
+    mesh.position.y += (-mouseY - mesh.position.y) * 0.05;
+    mesh2.position.x += (-mouseX * 0.5 - mesh2.position.x) * 0.05;
+    mesh2.position.y += (mouseY * 0.5 - mesh2.position.y) * 0.05;
+    
+    renderer.render(scene, camera);
+  }
+  
+  window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  
+  animate();
+})();
+
+/* ═══════════════════════════════════════════════════════════════════
+   ЗВЁЗДНОЕ НЕБО
    ═══════════════════════════════════════════════════════════════════ */
 (function initStars(){
   if (isStatic) return;
@@ -817,9 +848,7 @@ if ('IntersectionObserver' in window && !isStatic){
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0;
   var stars = [];
-  var shooting = [];
   var mouse = { x: -9999, y: -9999 };
-  var lastShotAt = 0;
   var lastTime = 0;
 
   function resize(){
@@ -843,9 +872,9 @@ if ('IntersectionObserver' in window && !isStatic){
     var depth = Math.random();
     var r = Math.random();
     var color;
-    if (r < 0.35) color = '255,155,100';       /* тёплые (оранжевые) */
-    else if (r < 0.8) color = '255,255,255';   /* белые */
-    else color = '200,220,255';                /* холодные */
+    if (r < 0.35) color = '255,155,100';
+    else if (r < 0.8) color = '255,255,255';
+    else color = '200,220,255';
 
     return {
       x: Math.random() * W,
@@ -861,23 +890,6 @@ if ('IntersectionObserver' in window && !isStatic){
     };
   }
 
-  function spawnShooting(){
-    var fromLeft = Math.random() < 0.5;
-    var baseAngle = fromLeft ? (Math.PI / 4) : (Math.PI * 3 / 4);
-    var angle = baseAngle + (Math.random() - 0.5) * 0.35;
-    var speed = 8 + Math.random() * 6;
-    shooting.push({
-      x: fromLeft ? Math.random() * W * 0.35 : W - Math.random() * W * 0.35,
-      y: -20 + Math.random() * 120,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      life: 0,
-      maxLife: 70 + Math.random() * 30,
-      length: 120 + Math.random() * 140,
-      color: Math.random() < 0.45 ? '255,155,100' : '255,255,255'
-    });
-  }
-
   function draw(now){
     if (!lastTime) lastTime = now;
     var dt = Math.min(48, now - lastTime) / 16.67;
@@ -885,7 +897,6 @@ if ('IntersectionObserver' in window && !isStatic){
 
     ctx.clearRect(0, 0, W, H);
 
-    /* Звёзды */
     for (var i = 0; i < stars.length; i++){
       var s = stars[i];
       s.y += s.speed * dt;
@@ -899,7 +910,6 @@ if ('IntersectionObserver' in window && !isStatic){
       var twinkle = 0.6 + 0.4 * Math.sin(s.phase);
       var alpha = s.baseAlpha * twinkle;
 
-      /* Подсветка от курсора */
       var dx = s.x - mouse.x;
       var dy = s.y - mouse.y;
       var R = 140;
@@ -912,60 +922,7 @@ if ('IntersectionObserver' in window && !isStatic){
       ctx.fillStyle = 'rgba(' + s.color + ',' + alpha + ')';
       ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
       ctx.fill();
-
-      /* Свечение у крупных */
-      if (s.size > 1.3){
-        var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.size * 6);
-        g.addColorStop(0, 'rgba(' + s.color + ',' + (alpha * 0.45) + ')');
-        g.addColorStop(1, 'rgba(' + s.color + ',0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
     }
-
-    /* Метеоры */
-    if (now - lastShotAt > 3500 + Math.random() * 4000){
-      lastShotAt = now;
-      spawnShooting();
-    }
-
-    for (var j = shooting.length - 1; j >= 0; j--){
-      var sh = shooting[j];
-      sh.x += sh.vx * dt;
-      sh.y += sh.vy * dt;
-      sh.life += dt;
-
-      var prog = sh.life / sh.maxLife;
-      var a = Math.sin(Math.max(0, Math.min(1, prog)) * Math.PI);
-
-      var mag = Math.sqrt(sh.vx * sh.vx + sh.vy * sh.vy) || 1;
-      var tailX = sh.x - (sh.vx / mag) * sh.length * 0.7;
-      var tailY = sh.y - (sh.vy / mag) * sh.length * 0.7;
-
-      var grad = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
-      grad.addColorStop(0, 'rgba(' + sh.color + ',' + a + ')');
-      grad.addColorStop(1, 'rgba(' + sh.color + ',0)');
-
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.8;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(sh.x, sh.y);
-      ctx.lineTo(tailX, tailY);
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(' + sh.color + ',' + a + ')';
-      ctx.beginPath();
-      ctx.arc(sh.x, sh.y, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (sh.life > sh.maxLife || sh.x < -250 || sh.x > W + 250 || sh.y > H + 250){
-        shooting.splice(j, 1);
-      }
-    }
-
     requestAnimationFrame(draw);
   }
 
