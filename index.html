@@ -12,14 +12,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 
 <script>
-/* Ставим класс ДО загрузки страницы. Если JS сломается — уберём его, и весь сайт будет виден */
+/* Класс js ставится сразу. Если скрипт в конце упадёт — класс снимется и все разделы станут видимыми */
 document.documentElement.classList.add('js');
 window.__imgFail = function (img) {
   img.onerror = null;
   var frame = img.closest('.media-frame');
   if (frame) frame.classList.add('is-error');
-  var path = String(img.dataset.path || img.getAttribute('src') || '')
-    .replace(/[<>&"']/g, '');
+  var path = String(img.dataset.path || img.getAttribute('src') || '').replace(/[<>&"']/g, '');
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">' +
     '<rect width="400" height="500" fill="#0b0b0d"/>' +
@@ -29,12 +28,12 @@ window.__imgFail = function (img) {
     '<path d="M-45 25 L-18 -5 L5 15 L22 -5 L45 25 Z"/></g>' +
     '<text x="200" y="282" text-anchor="middle" font-family="Arial" font-size="13" fill="#777">Файл не найден:</text>' +
     '<text x="200" y="308" text-anchor="middle" font-family="monospace" font-size="14" fill="#ff6b00">' + path + '</text>' +
-    '<text x="200" y="372" text-anchor="middle" font-family="Arial" font-size="11" fill="#555">Положите фото с этим именем рядом с index.html</text></svg>');
+    '<text x="200" y="372" text-anchor="middle" font-family="Arial" font-size="11" fill="#555">Положите фото с этим именем в папку img</text></svg>');
 };
 </script>
 
 <style>
-/* ═══ ПЕРЕМЕННЫЕ ═══ */
+/* ═══════════ ПЕРЕМЕННЫЕ ═══════════ */
 :root{
   --bg:#09090b;
   --card:rgba(255,255,255,.03);
@@ -44,22 +43,29 @@ window.__imgFail = function (img) {
   --head:#ffffff;
   --accent:#ff6b00;
   --accent-light:#ff9d4d;
+  --accent-dark:#cc5500;
   --glow:rgba(255,107,0,.18);
   --border:rgba(255,255,255,.08);
   --border-hover:rgba(255,107,0,.45);
   --radius:24px;
+  --radius-sm:12px;
+  --gap:32px;
+  --header-h:76px;
   --ease:cubic-bezier(.16,1,.3,1);
   --font-head:'Outfit',sans-serif;
   --font-body:'Inter',sans-serif;
+  --shadow-card:0 8px 32px rgba(0,0,0,.4);
 }
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 body.lock{overflow:hidden}
-h1,h2,h3{color:var(--head);font-family:var(--font-head);line-height:1.1;letter-spacing:-.02em}
+h1,h2,h3{color:var(--head);font-family:var(--font-head);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
-button{font:inherit}
+button,input,textarea{font:inherit}
 ::selection{background:var(--accent);color:#000}
 ::-webkit-scrollbar{width:8px}
 ::-webkit-scrollbar-track{background:var(--bg)}
@@ -68,33 +74,34 @@ button{font:inherit}
 .container{max-width:1240px;margin-inline:auto;padding-inline:clamp(20px,4vw,40px)}
 main{position:relative;z-index:10}
 
-/* ═══ ФОН ═══ */
-#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+/* ═══════════ ФОН: частицы + дрейфующие пятна (без куба) ═══════════ */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
 .orb{position:fixed;border-radius:50%;filter:blur(110px);pointer-events:none;z-index:0}
 .orb-1{width:46vw;height:46vw;background:rgba(255,107,0,.10);top:-14%;left:-12%;animation:drift1 24s ease-in-out infinite alternate}
 .orb-2{width:38vw;height:38vw;background:rgba(255,157,77,.07);bottom:-16%;right:-10%;animation:drift2 28s ease-in-out infinite alternate}
 @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(8vw,6vh) scale(1.15)}}
 @keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-7vw,-5vh) scale(1.1)}}
+.bg-noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* ═══ ПРОГРЕСС ═══ */
+/* ═══════════ ПРОГРЕСС-БАР ═══════════ */
 .progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1200;pointer-events:none}
-.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#cc5500,var(--accent),var(--accent-light));
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent-dark),var(--accent),var(--accent-light));
   box-shadow:0 0 14px var(--accent);transition:width .12s linear}
 
-/* ═══ ШАПКА: МЕНЮ ВСЕГДА СВЕРХУ (без бургера) ═══ */
+/* ═══════════ ШАПКА: МЕНЮ СВЕРХУ, БЕЗ БУРГЕРА ═══════════ */
 .header{position:fixed;inset:0 0 auto 0;z-index:1000;background:rgba(9,9,11,.65);
   -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
   border-bottom:1px solid transparent;transition:.4s var(--ease)}
-.header.compact{background:rgba(9,9,11,.95);border-bottom-color:var(--border)}
+.header.compact{background:rgba(9,9,11,.95);border-bottom-color:var(--border);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .header-in{display:flex;align-items:center;justify-content:space-between;gap:20px;
-  height:76px;transition:height .4s var(--ease)}
+  height:var(--header-h);transition:height .4s var(--ease)}
 .header.compact .header-in{height:60px}
-.logo{display:flex;align-items:center;gap:12px;font-family:var(--font-head);font-weight:700;
-  color:var(--head);white-space:nowrap}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--font-head);font-weight:700;color:var(--head);white-space:nowrap}
 .logo-badge{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;
   background:linear-gradient(135deg,var(--accent-light),var(--accent));color:#000;
   font-weight:800;font-size:1.15rem;box-shadow:0 0 20px var(--glow);transition:transform .35s var(--ease)}
-.logo:hover .logo-badge{transform:scale(1.07) rotate(-6deg)}
+.logo:hover .logo-badge{transform:scale(1.07) rotate(-6deg);box-shadow:0 0 30px var(--glow)}
 .nav{flex:1;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav ul{display:flex;gap:clamp(16px,2.6vw,36px);list-style:none;justify-content:flex-end;min-width:max-content}
@@ -108,26 +115,23 @@ main{position:relative;z-index:10}
 .nav a.active{color:var(--accent-light)}
 .nav a.active::after{transform:scaleX(1)}
 
-/* ═══ СТРАНИЦЫ: скрываем ТОЛЬКО когда JS работает ═══ */
+/* ═══════════ СТРАНИЦЫ: скрыты только при работающем JS ═══════════ */
 html.js .page{display:none}
 html.js .page.active{display:block;animation:pageIn .6s var(--ease) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-
-/* Волна: элементы скрыты только пока идёт анимация; при сбое JS всё видно */
 html.js .page.active .reveal{opacity:0;transform:translateY(24px)}
 html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 @keyframes waveIn{to{opacity:1;transform:none}}
 
-/* ═══ KICKER ═══ */
+/* ═══════════ KICKER ═══════════ */
 .kicker{display:inline-flex;align-items:center;gap:12px;font-size:.75rem;font-weight:600;
   letter-spacing:.15em;text-transform:uppercase;color:var(--accent-light);margin-bottom:20px}
 .kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite;flex:none}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* ═══ ГЛАВНАЯ ═══ */
-.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
-  padding:calc(76px + 40px) 0 80px}
+/* ═══════════ ГЛАВНАЯ ═══════════ */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--header-h) + 40px) 0 80px}
 .hero h1{font-size:clamp(2.8rem,6vw,5.2rem);letter-spacing:-.04em;margin-bottom:22px}
 .grad{background:linear-gradient(135deg,var(--accent-light),var(--accent));
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -138,32 +142,34 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .hero-text strong{color:var(--head);font-weight:500}
 .plate{position:relative;overflow:hidden;padding:40px;border-radius:var(--radius);
   background:linear-gradient(145deg,rgba(30,30,30,.6),rgba(10,10,10,.8));
-  border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  border:1px solid var(--border);box-shadow:var(--shadow-card)}
 .plate::before{content:"";position:absolute;top:-50%;right:-50%;width:100%;height:100%;
-  background:radial-gradient(circle,var(--glow),transparent 70%)}
+  background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
 .plate-num{font-family:var(--font-head);font-size:4.6rem;font-weight:800;line-height:1;color:var(--head)}
 .plate-num span{color:var(--accent)}
 .plate-label{margin:12px 0 18px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-light)}
 .plate-note{border-top:1px solid var(--border);padding-top:18px;color:var(--dim);font-size:.95rem}
 
-/* ═══ СЕКЦИИ ═══ */
+/* ═══════════ СЕКЦИИ ═══════════ */
 .section{padding:110px 0}
 .section-head{max-width:700px;margin-bottom:56px}
 .section-head h2{font-size:clamp(2.4rem,4vw,3.4rem);margin-bottom:18px}
 .section-lead{color:var(--dim);font-size:1.05rem}
 
-/* ═══ КАРТОЧКИ ═══ */
-.grid-2{display:grid;gap:32px;grid-template-columns:repeat(2,1fr)}
+/* ═══════════ КАРТОЧКИ РАБОТ (3D-tilt) ═══════════ */
+.grid-2{display:grid;gap:var(--gap);grid-template-columns:repeat(2,1fr)}
 @media(max-width:860px){.grid-2{grid-template-columns:1fr}}
 .card{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);
-  background:var(--card);cursor:pointer;transition:border-color .35s,box-shadow .35s,background .35s;
+  background:var(--card);cursor:pointer;
+  transition:border-color .35s,box-shadow .35s,background .35s;
   transform-style:preserve-3d;will-change:transform}
 .card:hover{border-color:var(--border-hover);background:var(--card-hover);
   box-shadow:0 22px 44px rgba(0,0,0,.6),0 0 50px var(--glow)}
-.media-frame{position:relative;display:block;overflow:hidden;background:#0c0c0e;aspect-ratio:4/5}
+.media-frame{position:relative;display:block;overflow:hidden;background:#0c0c0e;aspect-ratio:4/5;
+  border:1px solid rgba(255,255,255,.04);border-radius:inherit}
 .media-frame::before{content:"";position:absolute;inset:0;z-index:1;
   background:linear-gradient(100deg,#09090b 20%,#1b1b1e 42%,#09090b 64%);
-  background-size:200% 100%;animation:skeleton 1.5s linear infinite;transition:opacity .4s}
+  background-size:200% 100%;animation:skeleton 1.5s linear infinite;transition:opacity .4s;pointer-events:none}
 .media-frame.is-loaded::before,.media-frame.is-error::before{opacity:0;animation:none}
 .media-frame.is-error{border:1px dashed var(--accent)}
 @keyframes skeleton{from{background-position:130% 0}to{background-position:-130% 0}}
@@ -171,7 +177,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .media-frame.is-loaded .media-img,.media-frame.is-error .media-img{opacity:1}
 .card:hover .media-img{transform:scale(1.05)}
 
-/* скриншоты сайтов */
+/* ═══════════ САЙТЫ (9:16 скриншоты) ═══════════ */
 .shots{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .shot{padding:12px}
 .shot .media-frame{aspect-ratio:9/16;border-radius:14px}
@@ -180,12 +186,12 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
   text-transform:uppercase;color:var(--dim);transition:color .3s}
 .card:hover .shot-cap{color:var(--accent-light)}
 
-/* ═══ ИИ ═══ */
+/* ═══════════ ИИ ═══════════ */
 .cards-3{display:grid;gap:24px;grid-template-columns:1fr}
 @media(min-width:860px){.cards-3{grid-template-columns:repeat(3,1fr)}}
 .skill{padding:32px;cursor:default}
 .skill::before{content:"";position:absolute;inset:-50%;
-  background:radial-gradient(circle,var(--glow),transparent 60%);opacity:0;transition:opacity .4s}
+  background:radial-gradient(circle,var(--glow),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
 .skill:hover::before{opacity:1}
 .skill-icon{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;margin-bottom:22px;
   background:rgba(255,107,0,.1);color:var(--accent-light);transition:transform .3s var(--ease)}
@@ -193,7 +199,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .skill h3{font-size:1.35rem;margin-bottom:10px}
 .skill p{color:var(--dim);font-size:.95rem}
 
-/* ═══ КОНТАКТЫ ═══ */
+/* ═══════════ КОНТАКТЫ ═══════════ */
 .contacts{display:grid;gap:44px}
 @media(min-width:900px){.contacts{grid-template-columns:1fr 1fr;align-items:start}}
 .contact-card{display:flex;align-items:center;gap:18px;padding:22px;border-radius:18px;
@@ -209,7 +215,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .form-box{padding:38px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);display:grid;gap:20px}
 .field label{display:block;margin-bottom:8px;color:var(--head);font-weight:500;font-size:.92rem}
 .field input,.field textarea{width:100%;padding:15px;background:rgba(0,0,0,.4);color:var(--head);
-  border:1px solid var(--border);border-radius:12px;font:inherit;transition:.3s}
+  border:1px solid var(--border);border-radius:var(--radius-sm);transition:.3s}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);
   box-shadow:0 0 0 3px var(--glow);background:rgba(0,0,0,.6)}
 .field textarea{resize:vertical;min-height:130px}
@@ -218,14 +224,13 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .field.invalid .err-msg{display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:16px 32px;border:none;
   border-radius:100px;font-weight:600;font-size:1rem;cursor:pointer;transition:.3s var(--ease)}
-.btn-primary{background:linear-gradient(135deg,var(--accent-light),var(--accent));color:#000;
-  box-shadow:0 10px 24px var(--glow)}
+.btn-primary{background:linear-gradient(135deg,var(--accent-light),var(--accent));color:#000;box-shadow:0 10px 24px var(--glow)}
 .btn-primary:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}
 .btn-primary:disabled{opacity:.55;cursor:not-allowed}
 .btn-block{width:100%}
 .form-status{min-height:1.4em;font-size:.9rem;color:var(--accent-light)}
 
-/* ═══ ПОДВАЛ ═══ */
+/* ═══════════ ПОДВАЛ ═══════════ */
 .footer{border-top:1px solid var(--border);padding:36px 0;position:relative;z-index:10;background:rgba(9,9,11,.9)}
 .footer-in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 .footer-copy{color:var(--dim);font-size:.9rem}
@@ -233,7 +238,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .footer-nav a{font-size:.9rem;transition:color .3s}
 .footer-nav a:hover{color:var(--accent-light)}
 
-/* ═══ ЛАЙТБОКС ═══ */
+/* ═══════════ ЛАЙТБОКС ═══════════ */
 .lightbox{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;
   background:rgba(0,0,0,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   opacity:0;visibility:hidden;transition:.3s}
@@ -242,17 +247,17 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
   box-shadow:0 24px 70px rgba(0,0,0,.8);transform:scale(.92);transition:transform .35s var(--ease)}
 .lightbox.open img{transform:scale(1)}
 .lb-count{position:absolute;top:22px;left:24px;color:#fff;font-weight:600;letter-spacing:.1em}
-.lb-btn{position:absolute;background:none;border:none;color:#fff;cursor:pointer;padding:10px}
+.lb-btn{position:absolute;background:none;border:none;color:#fff;cursor:pointer;padding:10px;transition:transform .2s}
+.lb-btn:hover{transform:scale(1.15)}
 .lb-close{top:18px;right:18px}
 .lb-prev{left:12px;top:50%;transform:translateY(-50%)}
 .lb-next{right:12px;top:50%;transform:translateY(-50%)}
 
-/* ═══ АДАПТИВ ═══ */
+/* ═══════════ АДАПТИВ ═══════════ */
 @media(max-width:860px){
   .section{padding:80px 0}
-  .hero{padding-top:calc(76px + 24px)}
+  .hero{padding-top:calc(var(--header-h) + 24px)}
 }
-
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   html.js .page.active .reveal{opacity:1;transform:none}
@@ -266,12 +271,12 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
 <div class="orb orb-1" aria-hidden="true"></div>
 <div class="orb orb-2" aria-hidden="true"></div>
+<div class="bg-noise" aria-hidden="true"></div>
 
 <header class="header" id="header">
   <div class="container header-in">
     <a class="logo" href="#about" data-page="about" aria-label="На главную">
-      <span class="logo-badge" aria-hidden="true">M</span>
-      <span>Матвей</span>
+      <span class="logo-badge" aria-hidden="true">M</span><span>Матвей</span>
     </a>
     <nav class="nav" aria-label="Основная навигация">
       <ul>
@@ -287,6 +292,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 
 <main>
 
+  <!-- ═══ ГЛАВНАЯ ═══ -->
   <section class="page hero active" id="about" aria-label="Главное">
     <div class="container">
       <p class="kicker reveal">Портфолио · 2026</p>
@@ -296,7 +302,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
         <div class="hero-text">
           <p class="reveal">Меня зовут Матвей. Я делаю инфографику, разрабатываю сайты и подключаю ИИ к рабочим процессам — от одного графика для поста до автоматизированной подготовки отчётов. <strong>Начинал с визуализации данных</strong>, поэтому в каждом проекте сначала разбираюсь в цифрах и только потом берусь за форму.</p>
           <p class="reveal">Мой подход держится на трёх вещах. <strong>Аналитика:</strong> прежде чем что-то рисовать, я выясняю, какая история спрятана в данных. <strong>Понятная визуализация:</strong> каждый график отвечает на конкретный вопрос. <strong>Внимание к деталям:</strong> типографика, отступы, чистота кода и скорость загрузки.</p>
-          <p class="reveal">Соединяю дизайн и инженерию: строю сетки и макеты, пишу фронтенд вручную, а рутину отдаю скриптам и моделям. Поэтому мои проекты можно не только посмотреть картинкой, но и открыть в браузере — и они не развалятся на телефоне.</p>
+          <p class="reveal">Соединяю дизайн и инженерию: строю сетки и макеты, пишу фронтенд вручную, а рутину отдаю скриптам. Поэтому мои проекты можно не только посмотреть картинкой, но и открыть в браузере — и они не развалятся на телефоне.</p>
         </div>
         <aside class="plate reveal">
           <p class="plate-num">120<span>+</span></p>
@@ -307,6 +313,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     </div>
   </section>
 
+  <!-- ═══ ИНФОГРАФИКА ═══ -->
   <section class="page section" id="infographics" aria-label="Инфографика">
     <div class="container">
       <header class="section-head">
@@ -331,6 +338,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     </div>
   </section>
 
+  <!-- ═══ САЙТЫ (1-Обзор, 2-Операции, 3-Бюджеты, 4-Цели) ═══ -->
   <section class="page section" id="websites" aria-label="Сайты">
     <div class="container">
       <header class="section-head">
@@ -340,25 +348,26 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       </header>
       <div class="shots">
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Обзор">
-          <span class="media-frame"><img class="media-img" src="img/site-1.jpg" data-path="img/site-1.jpg" alt="MONET: Обзор" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-1.jpg" data-path="img/site-1.jpg" alt="MONET: раздел Обзор" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Обзор</figcaption>
         </figure>
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Операции">
-          <span class="media-frame"><img class="media-img" src="img/site-2.jpg" data-path="img/site-2.jpg" alt="MONET: Операции" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-2.jpg" data-path="img/site-2.jpg" alt="MONET: раздел Операции" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Операции</figcaption>
         </figure>
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Бюджеты">
-          <span class="media-frame"><img class="media-img" src="img/site-3.jpg" data-path="img/site-3.jpg" alt="MONET: Бюджеты" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-3.jpg" data-path="img/site-3.jpg" alt="MONET: раздел Бюджеты" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Бюджеты</figcaption>
         </figure>
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Цели">
-          <span class="media-frame"><img class="media-img" src="img/site-4.jpg" data-path="img/site-4.jpg" alt="MONET: Цели" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-4.jpg" data-path="img/site-4.jpg" alt="MONET: раздел Цели" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Цели</figcaption>
         </figure>
       </div>
     </div>
   </section>
 
+  <!-- ═══ ИИ ═══ -->
   <section class="page section" id="ai" aria-label="ИИ и автоматизация">
     <div class="container">
       <header class="section-head">
@@ -386,6 +395,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     </div>
   </section>
 
+  <!-- ═══ КОНТАКТЫ ═══ -->
   <section class="page section" id="contacts" aria-label="Контакты">
     <div class="container">
       <div class="contacts">
@@ -456,7 +466,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     var $  = function (s, c) { return (c || document).querySelector(s); };
     var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-    /* ── ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ ── */
+    /* ── 1. ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ: одна активная, остальные скрыты ── */
     var pages = $$('.page');
 
     function showPage(id) {
@@ -467,12 +477,12 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       target.classList.add('active');
       window.scrollTo(0, 0);
 
-      /* подсветка меню */
+      /* подсветка активного пункта в шапке и подвале */
       $$('[data-page]').forEach(function (el) {
         el.classList.toggle('active', el.getAttribute('data-page') === id);
       });
 
-      /* волна появления — с гарантией: если что-то пойдёт не так, элементы всё равно станут видимыми */
+      /* волна появления: сброс и повторный запуск */
       var items = $$('.reveal', target);
       items.forEach(function (el, i) {
         el.classList.remove('in');
@@ -480,7 +490,8 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
         el.style.animationDelay = (i * 70) + 'ms';
         el.classList.add('in');
       });
-      /* страховка: через секунду всё должно быть видно независимо ни от чего */
+
+      /* страховка от «пустой страницы»: через секунду всё гарантированно видно */
       setTimeout(function () {
         items.forEach(function (el) {
           if (getComputedStyle(el).opacity === '0') {
@@ -490,7 +501,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
         });
       }, 1000);
 
-      try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// — просто игнорируем */ }
+      try { history.replaceState(null, '', '#' + id); } catch (e) {}
     }
 
     $$('[data-page]').forEach(function (el) {
@@ -503,7 +514,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     var start = window.location.hash.slice(1);
     showPage(start && document.getElementById(start) ? start : 'about');
 
-    /* ── ШАПКА + ПРОГРЕСС ── */
+    /* ── 2. ШАПКА И ПРОГРЕСС ── */
     var header = $('#header'), bar = $('#progressBar');
     window.addEventListener('scroll', function () {
       header.classList.toggle('compact', window.scrollY > 40);
@@ -512,9 +523,10 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
     }, { passive: true });
 
-    /* ── ФОН: СЕТКА ЧАСТИЦ С ЛИНИЯМИ ── */
-    var canvas = $('#bg-canvas');
-    if (canvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    /* ── 3. ФОН: сеть светящихся частиц, реагирует на курсор ── */
+    (function () {
+      var canvas = $('#bg-canvas');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var ctx = canvas.getContext('2d');
       var W, H, dots = [], mouse = { x: -999, y: -999 };
 
@@ -562,9 +574,9 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       window.addEventListener('mousemove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; });
       window.addEventListener('mouseleave', function () { mouse.x = -999; mouse.y = -999; });
       resize(); draw();
-    }
+    })();
 
-    /* ── 3D-TILT ── */
+    /* ── 4. 3D-TILT КАРТОЧЕК ── */
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $$('.tilt').forEach(function (card) {
         card.addEventListener('mousemove', function (e) {
@@ -577,7 +589,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       });
     }
 
-    /* ── ЛАЙТБОКС С ЛИСТАНИЕМ ── */
+    /* ── 5. ЛАЙТБОКС СО СТРЕЛКАМИ И КЛАВИАТУРОЙ ── */
     var groups = {};
     $$('.card[data-lightbox]').forEach(function (card) {
       var name = card.getAttribute('data-lightbox');
@@ -622,7 +634,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       if (e.key === 'ArrowRight') step(1);
     });
 
-    /* ── ФОРМА ── */
+    /* ── 6. ФОРМА: валидация и защита от XSS ── */
     var form = $('#feedbackForm');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -651,7 +663,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     });
 
   } catch (err) {
-    /* Аварийный режим: показываем все разделы подряд, чтобы сайт никогда не был пустым */
+    /* Аварийный режим: показываем все разделы подряд — сайт никогда не бывает пустым */
     document.documentElement.classList.remove('js');
     console.error('Скрипт упал, включён аварийный режим:', err);
   }
