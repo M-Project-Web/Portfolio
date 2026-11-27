@@ -33,7 +33,7 @@ window.__imgFail = function (img) {
 </script>
 
 <style>
-/* ═══════════ ПЕРЕМЕННЫЕ ═══════════ */
+/* ═══ ПЕРЕМЕННЫЕ ═══ */
 :root{
   --bg:#09090b;
   --card:rgba(255,255,255,.03);
@@ -56,7 +56,6 @@ window.__imgFail = function (img) {
   --font-body:'Inter',sans-serif;
   --shadow-card:0 8px 32px rgba(0,0,0,.4);
 }
-
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6;
@@ -74,7 +73,7 @@ button,input,textarea{font:inherit}
 .container{max-width:1240px;margin-inline:auto;padding-inline:clamp(20px,4vw,40px)}
 main{position:relative;z-index:10}
 
-/* ═══════════ ФОН: частицы + дрейфующие пятна (без куба) ═══════════ */
+/* ═══ ФОН: частицы + дрейфующие пятна ═══ */
 #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
 .orb{position:fixed;border-radius:50%;filter:blur(110px);pointer-events:none;z-index:0}
 .orb-1{width:46vw;height:46vw;background:rgba(255,107,0,.10);top:-14%;left:-12%;animation:drift1 24s ease-in-out infinite alternate}
@@ -84,12 +83,12 @@ main{position:relative;z-index:10}
 .bg-noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* ═══════════ ПРОГРЕСС-БАР ═══════════ */
+/* ═══ ПРОГРЕСС-БАР ═══ */
 .progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:1200;pointer-events:none}
 .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent-dark),var(--accent),var(--accent-light));
   box-shadow:0 0 14px var(--accent);transition:width .12s linear}
 
-/* ═══════════ ШАПКА: МЕНЮ СВЕРХУ, БЕЗ БУРГЕРА ═══════════ */
+/* ═══ ШАПКА: МЕНЮ СВЕРХУ, БЕЗ БУРГЕРА ═══ */
 .header{position:fixed;inset:0 0 auto 0;z-index:1000;background:rgba(9,9,11,.65);
   -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
   border-bottom:1px solid transparent;transition:.4s var(--ease)}
@@ -115,7 +114,7 @@ main{position:relative;z-index:10}
 .nav a.active{color:var(--accent-light)}
 .nav a.active::after{transform:scaleX(1)}
 
-/* ═══════════ СТРАНИЦЫ: скрыты только при работающем JS ═══════════ */
+/* ═══ СТРАНИЦЫ: скрыты только при работающем JS ═══ */
 html.js .page{display:none}
 html.js .page.active{display:block;animation:pageIn .6s var(--ease) both}
 @keyframes pageIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
@@ -123,14 +122,14 @@ html.js .page.active .reveal{opacity:0;transform:translateY(24px)}
 html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 @keyframes waveIn{to{opacity:1;transform:none}}
 
-/* ═══════════ KICKER ═══════════ */
+/* ═══ KICKER ═══ */
 .kicker{display:inline-flex;align-items:center;gap:12px;font-size:.75rem;font-weight:600;
   letter-spacing:.15em;text-transform:uppercase;color:var(--accent-light);margin-bottom:20px}
 .kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite;flex:none}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* ═══════════ ГЛАВНАЯ ═══════════ */
+/* ═══ ГЛАВНАЯ ═══ */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--header-h) + 40px) 0 80px}
 .hero h1{font-size:clamp(2.8rem,6vw,5.2rem);letter-spacing:-.04em;margin-bottom:22px}
 .grad{background:linear-gradient(135deg,var(--accent-light),var(--accent));
@@ -150,13 +149,13 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .plate-label{margin:12px 0 18px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-light)}
 .plate-note{border-top:1px solid var(--border);padding-top:18px;color:var(--dim);font-size:.95rem}
 
-/* ═══════════ СЕКЦИИ ═══════════ */
+/* ═══ СЕКЦИИ ═══ */
 .section{padding:110px 0}
 .section-head{max-width:700px;margin-bottom:56px}
 .section-head h2{font-size:clamp(2.4rem,4vw,3.4rem);margin-bottom:18px}
 .section-lead{color:var(--dim);font-size:1.05rem}
 
-/* ═══════════ КАРТОЧКИ РАБОТ (3D-tilt) ═══════════ */
+/* ═══ КАРТОЧКИ (3D-tilt) ═══ */
 .grid-2{display:grid;gap:var(--gap);grid-template-columns:repeat(2,1fr)}
 @media(max-width:860px){.grid-2{grid-template-columns:1fr}}
 .card{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);
@@ -177,7 +176,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .media-frame.is-loaded .media-img,.media-frame.is-error .media-img{opacity:1}
 .card:hover .media-img{transform:scale(1.05)}
 
-/* ═══════════ САЙТЫ (9:16 скриншоты) ═══════════ */
+/* ═══ САЙТЫ (9:16 скриншоты) ═══ */
 .shots{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .shot{padding:12px}
 .shot .media-frame{aspect-ratio:9/16;border-radius:14px}
@@ -186,7 +185,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
   text-transform:uppercase;color:var(--dim);transition:color .3s}
 .card:hover .shot-cap{color:var(--accent-light)}
 
-/* ═══════════ ИИ ═══════════ */
+/* ═══ ИИ ═══ */
 .cards-3{display:grid;gap:24px;grid-template-columns:1fr}
 @media(min-width:860px){.cards-3{grid-template-columns:repeat(3,1fr)}}
 .skill{padding:32px;cursor:default}
@@ -199,7 +198,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .skill h3{font-size:1.35rem;margin-bottom:10px}
 .skill p{color:var(--dim);font-size:.95rem}
 
-/* ═══════════ КОНТАКТЫ ═══════════ */
+/* ═══ КОНТАКТЫ ═══ */
 .contacts{display:grid;gap:44px}
 @media(min-width:900px){.contacts{grid-template-columns:1fr 1fr;align-items:start}}
 .contact-card{display:flex;align-items:center;gap:18px;padding:22px;border-radius:18px;
@@ -230,7 +229,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .btn-block{width:100%}
 .form-status{min-height:1.4em;font-size:.9rem;color:var(--accent-light)}
 
-/* ═══════════ ПОДВАЛ ═══════════ */
+/* ═══ ПОДВАЛ ═══ */
 .footer{border-top:1px solid var(--border);padding:36px 0;position:relative;z-index:10;background:rgba(9,9,11,.9)}
 .footer-in{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 .footer-copy{color:var(--dim);font-size:.9rem}
@@ -238,7 +237,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .footer-nav a{font-size:.9rem;transition:color .3s}
 .footer-nav a:hover{color:var(--accent-light)}
 
-/* ═══════════ ЛАЙТБОКС ═══════════ */
+/* ═══ ЛАЙТБОКС ═══ */
 .lightbox{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;
   background:rgba(0,0,0,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   opacity:0;visibility:hidden;transition:.3s}
@@ -253,7 +252,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
 .lb-prev{left:12px;top:50%;transform:translateY(-50%)}
 .lb-next{right:12px;top:50%;transform:translateY(-50%)}
 
-/* ═══════════ АДАПТИВ ═══════════ */
+/* ═══ АДАПТИВ ═══ */
 @media(max-width:860px){
   .section{padding:80px 0}
   .hero{padding-top:calc(var(--header-h) + 24px)}
@@ -338,7 +337,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
     </div>
   </section>
 
-  <!-- ═══ САЙТЫ (1-Обзор, 2-Операции, 3-Бюджеты, 4-Цели) ═══ -->
+  <!-- ═══ САЙТЫ: Обзор=site-4, Операции=site-3, Бюджеты=site-2, Цели=site-1 ═══ -->
   <section class="page section" id="websites" aria-label="Сайты">
     <div class="container">
       <header class="section-head">
@@ -348,19 +347,19 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
       </header>
       <div class="shots">
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Обзор">
-          <span class="media-frame"><img class="media-img" src="img/site-1.jpg" data-path="img/site-1.jpg" alt="MONET: раздел Обзор" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-4.jpg" data-path="img/site-4.jpg" alt="MONET: раздел Обзор" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Обзор</figcaption>
         </figure>
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Операции">
-          <span class="media-frame"><img class="media-img" src="img/site-2.jpg" data-path="img/site-2.jpg" alt="MONET: раздел Операции" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-3.jpg" data-path="img/site-3.jpg" alt="MONET: раздел Операции" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Операции</figcaption>
         </figure>
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Бюджеты">
-          <span class="media-frame"><img class="media-img" src="img/site-3.jpg" data-path="img/site-3.jpg" alt="MONET: раздел Бюджеты" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-2.jpg" data-path="img/site-2.jpg" alt="MONET: раздел Бюджеты" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Бюджеты</figcaption>
         </figure>
         <figure class="card shot reveal tilt" data-lightbox="sites" tabindex="0" role="button" aria-label="MONET: Цели">
-          <span class="media-frame"><img class="media-img" src="img/site-4.jpg" data-path="img/site-4.jpg" alt="MONET: раздел Цели" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
+          <span class="media-frame"><img class="media-img" src="img/site-1.jpg" data-path="img/site-1.jpg" alt="MONET: раздел Цели" loading="lazy" decoding="async" onload="this.closest('.media-frame').classList.add('is-loaded')" onerror="window.__imgFail(this)"></span>
           <figcaption class="shot-cap">Цели</figcaption>
         </figure>
       </div>
@@ -491,7 +490,7 @@ html.js .page.active .reveal.in{animation:waveIn .7s var(--ease) forwards}
         el.classList.add('in');
       });
 
-      /* страховка от «пустой страницы»: через секунду всё гарантированно видно */
+      /* страховка от пустой страницы: через секунду всё гарантированно видно */
       setTimeout(function () {
         items.forEach(function (el) {
           if (getComputedStyle(el).opacity === '0') {
